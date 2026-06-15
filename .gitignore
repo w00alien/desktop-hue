@@ -1,0 +1,24 @@
+# desktop-hue — repo-wide ignores.
+# (The bhvr app keeps its own app/.gitignore for node/build artifacts.)
+
+# --- Secrets — never commit ---
+# Firmware WiFi credentials + API token (copy wifi_config.example.h -> wifi_config.h).
+firmware/DesktopHue/wifi_config.h
+# Server env (ESP host + token). The .env.example template IS committed.
+**/.env
+**/.env.*.local
+
+# --- Dependencies / build output ---
+node_modules/
+dist/
+build/
+.turbo/
+*.tsbuildinfo
+
+# --- Runtime data ---
+# SQLite scene store (recreated on boot).
+app/server/data/
+
+# --- Misc ---
+*.log
+.DS_Store
