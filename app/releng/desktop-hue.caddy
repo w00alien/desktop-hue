@@ -1,0 +1,39 @@
+# desktop-hue — Caddy drop-in.
+#
+# Place in your Caddy conf.d directory, e.g.:
+#   sudo cp desktop-hue.caddy /etc/caddy/conf.d/desktop-hue.conf
+# This assumes your main Caddyfile imports the drop-ins, e.g. it contains:
+#   import /etc/caddy/conf.d/*.conf
+# Then: sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
+#
+# The app is one process serving BOTH the UI and /api/* on a single port
+# (PORT in server/.env; this deploy uses 7979), so Caddy just reverse-proxies
+# the host. Keep this in sync with PORT if you change it.
+# No special WebSocket handling is needed: the only WS is server -> ESP8266
+# (not browser -> server); reverse_proxy passes any upgrade through regardless.
+
+# Edit this site address to taste. On a LAN, a .local / internal name over
+# plain HTTP is simplest (no public cert). Examples:
+#   desktop-hue.hermes.local   (mDNS-ish internal name)
+#   hue.example.com            (real domain -> Caddy auto-HTTPS)
+#   :8080                      (bare port, any host)
+http://desktop-hue.hermes.local {
+	encode gzip
+
+	reverse_proxy 127.0.0.1:7979 {
+		# Surface the original client info to the app.
+		header_up X-Real-IP {remote_host}
+	}
+}
+
+# --- Alternative: serve under a path on an existing site ---------------------
+# If you'd rather mount it at https://your-host/hue, drop the block above and
+# add this INSIDE that site's existing block instead:
+#
+#   handle_path /hue/* {
+#       reverse_proxy 127.0.0.1:7979
+#   }
+#
+# Note: the React UI is built for root-relative asset paths, so a subpath mount
+# needs Vite's `base` set accordingly. The dedicated-host block above is the
+# zero-friction option.
