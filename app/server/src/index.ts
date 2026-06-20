@@ -64,12 +64,19 @@ app.get("/*", serveStatic({ path: "../client/dist/index.html" }));
 
 engine.start();
 
-// Loud, restart-time confirmation that persistence loaded. If this prints 0
-// scenes after you've created some, the data file isn't the one being read.
+// Start the HTTP server explicitly with Bun.serve rather than relying on
+// `export default { fetch }`. The default-export server only auto-starts when
+// this file is Bun's direct entrypoint (e.g. `bun run src/index.ts`); under
+// PM2 the entrypoint is PM2's fork container which merely *imports* this
+// module, so the default export is ignored and nothing would ever listen.
+// Bun.serve() binds regardless of how the module is loaded.
+const server = Bun.serve({ port: config.port, fetch: app.fetch });
+
+// Loud, restart-time confirmation: a real bound port + what persistence loaded.
+// If this prints 0 scenes after you've created some, the data file isn't the
+// one being read.
 const loaded = scenes.list();
 console.log(
-  `[server] :${config.port} — restored ${loaded.length} scene(s)` +
+  `[server] listening on :${server.port} — restored ${loaded.length} scene(s)` +
     (loaded.length ? `: ${loaded.map((s) => s.name).join(", ")}` : ""),
 );
-
-export default { port: config.port, fetch: app.fetch };
