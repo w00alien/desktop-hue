@@ -64,4 +64,12 @@ app.get("/*", serveStatic({ path: "../client/dist/index.html" }));
 
 engine.start();
 
+// Loud, restart-time confirmation that persistence loaded. If this prints 0
+// scenes after you've created some, the data file isn't the one being read.
+const loaded = scenes.list();
+console.log(
+  `[server] :${config.port} — restored ${loaded.length} scene(s)` +
+    (loaded.length ? `: ${loaded.map((s) => s.name).join(", ")}` : ""),
+);
+
 export default { port: config.port, fetch: app.fetch };
